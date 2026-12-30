@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IndiaTube — Studio & Social</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --soft: #f2f2f2;
+      --soft-hover: #e5e5e5;
+      --ink: #0f0f0f;
+      --muted: #606060;
+      --line: #e5e7eb;
+      --yt-red: #ff0033;
+    }
+    body.dark {
+      --bg: #0f0f0f;
+      --soft: #272727;
+      --soft-hover: #3f3f3f;
+      --ink: #f1f1f1;
+      --muted: #aaaaaa;
+      --line: #272727;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Roboto", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 115px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+    .brand-name { font-weight: 900; font-size: 18px; letter-spacing: -0.6px; }
+    .brand-sup { font-size: 10px; font-weight: 700; color: var(--muted); vertical-align: super; margin-left: 1px; }
+    .yt-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0; background: var(--soft); color: var(--ink);
+      height: 34px; padding: 0 13px; border-radius: 18px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: background .15s ease, transform .08s ease;
+    }
+    .yt-btn:hover { background: var(--soft-hover); }
+    .yt-btn:active { transform: scale(0.97); }
+    .yt-btn.primary { background: var(--ink); color: var(--bg); }
+    .yt-btn.active { background: var(--yt-red); color: #fff; }
+    .yt-btn.liked { background: #ffe4e8; color: var(--yt-red); }
+    body.dark .yt-btn.liked { background: #3b1118; color: #ff6b81; }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 12px; }
+    .navtabs, .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .navtabs::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto; border: 0; background: var(--soft); color: var(--ink);
+      height: 32px; padding: 0 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--ink); color: var(--bg); }
+    .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); margin-bottom: 12px; }
+    .field, .select, .textarea {
+      width: 100%; border: 1px solid var(--line); border-radius: 10px;
+      padding: 9px 12px; font-size: 14px; margin-bottom: 8px;
+      background: var(--bg); color: var(--ink);
+    }
+    .card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; background: var(--bg); }
+    .v-box { width: 100%; aspect-ratio: 16 / 9; background: #000; position: relative; }
+    .v-box.shorts { aspect-ratio: 9 / 16; max-height: 72vh; margin: 0 auto; }
+    .v-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prog { height: 3px; background: var(--line); width: 100%; }
+    .prog > i { display: block; height: 100%; background: var(--yt-red); width: 0%; }
+    .card-body { padding: 12px; }
+    .title { font-size: 15px; font-weight: 700; line-height: 1.35; cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+    .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .link { font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .comment-box { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-size: 13px; }
+    .c-item { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+    .reply { margin-left: 16px; font-size: 12px; color: var(--muted); }
+    .mini {
+      position: fixed; right: 12px; bottom: 12px; z-index: 70; width: 290px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25); display: none; overflow: hidden;
+    }
+    .mini.open { display: block; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto;
+      background: var(--bg); border-radius: 16px; padding: 14px;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%);
+      background: #111; color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; z-index: 99; display: none;
+    }
+    .footer-credit {
+      margin-top: 24px; padding: 14px; border-top: 1px solid var(--line);
+      text-align: center; font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" id="logoBtn" aria-label="IndiaTube Home">
+      <svg width="34" height="24" viewBox="0 0 34 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="34" height="24" rx="6" fill="#FF0033"/>
+        <path d="M14 7.5L23 12L14 16.5V7.5Z" fill="#FFFFFF"/>
+      </svg>
+      <span class="brand-name">IndiaTube</span><span class="brand-sup">IN</span>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="yt-btn" id="themeBtn" type="button" title="Theme">🌓</button>
+      <button class="yt-btn" id="notifBtn" type="button">🔔 <span id="notifCount">0</span></button>
+      <span id="userLabel" class="meta" style="margin:0;">Guest</span>
+      <button class="yt-btn primary" id="googleBtn" type="button">Sign in</button>
+      <button class="yt-btn" id="logoutBtn" type="button" style="display:none;">Sign out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="navtabs" id="mainTabs">
+      <button class="chip active" data-tab="home" type="button">Home</button>
+      <button class="chip" data-tab="shorts" type="button">Shorts</button>
+      <button class="chip" data-tab="subs" type="button">Subscriptions</button>
+      <button class="chip" data-tab="library" type="button">Library</button>
+      <button class="chip" data-tab="studio" type="button">Studio</button>
+      <button class="chip" data-tab="upload" type="button">Upload</button>
+    </div>
+
+    <div class="box" id="authCard">
+      <input class="field" id="emailInp" type="email" placeholder="Email" />
+      <input class="field" id="passInp" type="password" placeholder="Password (6+ chars)" />
+      <div class="row">
+        <button class="yt-btn primary" id="emailLoginBtn" type="button">Email Login</button>
+        <button class="yt-btn" id="emailSignupBtn" type="button">Signup</button>
+      </div>
+    </div>
+
+    <div class="box" id="uploadPanel" style="display:none;">
+      <h3 style="margin:0 0 8px;">ভিডিও আপলোড (১–৪০s)</h3>
+      <input class="field" id="vFile" type="file" accept="video/*" />
+      <input class="field" id="vTitle" type="text" placeholder="শিরোনাম" />
+      <textarea class="textarea" id="vDesc" rows="2" placeholder="বিবরণ ও Chapters (যেমন: 0:00 শুরু, 0:15 হাইলাইট)"></textarea>
+      <input class="field" id="vTags" type="text" placeholder="#হ্যাশট্যাগ১ #হ্যাশট্যাগ২" />
+      <select class="select" id="vCat">
+        <option value="ভক্তি">ভক্তি</option><option value="Funny">Funny</option><option value="Cricket">Cricket</option>
+        <option value="Music">Music</option><option value="Tech">Tech</option><option value="Vlog">Vlog</option>
+      </select>
+      <label class="meta"><input type="checkbox" id="vShort" /> Shorts হিসেবে চিহ্নিত করুন</label>
+      <div class="row"><button class="yt-btn primary" id="uploadBtn" type="button">Publish</button></div>
+      <div class="meta" id="uploadMsg"></div>
+    </div>
+
+    <div class="box" id="searchPanel" style="padding:10px;">
+      <input class="field" id="searchInp" type="search" placeholder="ভিডিও, ক্রিয়েটর বা #ট্যাগ খুঁজুন..." />
+      <div class="row" style="margin-top:0;">
+        <select class="select" id="sortSel" style="width:auto;margin:0;">
+          <option value="new">নতুন আগে</option>
+          <option value="views">সবচেয়ে বেশি ভিউ</option>
+          <option value="likes">সবচেয়ে বেশি লাইক</option>
+        </select>
+        <div id="historyChips" class="chips" style="padding:0;margin:0;"></div>
+      </div>
+      <div class="chips" id="catChips" style="margin-top:8px;">
+        <button class="chip active" data-cat="All" type="button">All</button>
+        <button class="chip" data-cat="ভক্তি" type="button">ভক্তি</button>
+        <button class="chip" data-cat="Funny" type="button">Funny</button>
+        <button class="chip" data-cat="Cricket" type="button">Cricket</button>
+        <button class="chip" data-cat="Music" type="button">Music</button>
+        <button class="chip" data-cat="Tech" type="button">Tech</button>
+        <button class="chip" data-cat="Vlog" type="button">Vlog</button>
+      </div>
+    </div>
+
+    <section id="viewArea"></section>
+
+    <footer class="footer-credit">
+      © IndiaTube • About • Press • Copyright • Terms • Privacy
+    </footer>
+  </main>
+
+  <div class="mini" id="miniPlayer">
+    <video id="miniVideo" controls playsinline style="width:100%;aspect-ratio:16/9;background:#000;"></video>
+    <div style="padding:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span id="miniTitle" style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+      <button class="yt-btn" id="miniExpand" type="button">⛶</button>
+      <button class="yt-btn" id="miniClose" type="button">✕</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="watchModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong id="wTitle">Watch</strong>
+        <div class="row" style="margin:0;">
+          <button class="yt-btn" id="wMiniBtn" type="button">Mini</button>
+          <button class="yt-btn" id="wCloseBtn" type="button">✕</button>
+        </div>
+      </div>
+      <div class="v-box" id="wBox"><video id="wVideo" controls playsinline autoplay></video></div>
+      <div class="prog"><i id="wProg"></i></div>
+      <div class="row">
+        <select class="select" id="speedSel" style="width:auto;margin:0;">
+          <option value="0.5">0.5x</option><option value="1" selected>1x</option>
+          <option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+        </select>
+        <button class="yt-btn" id="autoplayBtn" type="button">Autoplay: On</button>
+        <button class="yt-btn" id="loopBtn" type="button">Loop: Off</button>
+        <button class="yt-btn" id="pipBtn" type="button">PiP</button>
+        <button class="yt-btn" id="embedBtn" type="button">Embed Copy</button>
+      </div>
+      <div class="chips" id="chapterChips" style="margin-top:8px;"></div>
+      <div class="meta" id="wMeta"></div>
+      <div class="box" id="wDesc" style="margin-top:8px;font-size:13px;white-space:pre-line;"></div>
+      <div class="row" id="wActions"></div>
+      <div class="comment-box" id="wComments"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth, GoogleAuthProvider, signInWithPopup, signOut,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getDatabase, ref, push, update, remove, onValue, query, limitToLast, runTransaction
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKzqXj38hOT0KdoVk3xuTiyxUNQfCsr1o",
+      authDomain: "cricket-social-hub-4b069.firebaseapp.com",
+      databaseURL: "https://cricket-social-hub-4b069-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "cricket-social-hub-4b069",
+      storageBucket: "cricket-social-hub-4b069.firebasestorage.app",
+      messagingSenderId: "513756266458",
+      appId: "1:513756266458:web:edb68212ea6d96b1660ae3",
+      measurementId: "G-JR277G70P2"
+    };
+    const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/uitztsy/video/upload";
+    const UPLOAD_PRESET = "app_videos_30_40s";
+    const FOLDER_NAME = "social_videos";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const $ = (id) => document.getElementById(id);
+    const safeJson = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch (_) { return fallback; }
+    };
+
+    const state = {
+      user: null, tab: "home", cat: "All", sort: "new", q: "", creator: null,
+      videos: [], comments: {}, likes: {}, dislikes: {}, subs: {},
+      watchLater: safeJson("it_wl", []),
+      history: safeJson("it_hist", []),
+      searchHist: safeJson("it_sh", []),
+      hidden: safeJson("it_hide", []),
+      blocked: safeJson("it_blk", []),
+      playlists: safeJson("it_pl", { Favorites: [] }),
+      notifs: safeJson("it_notif", []),
+      watchId: null,
+      loop: false,
+      autoplay: localStorage.getItem("it_autoplay") !== "0",
+      muted: localStorage.getItem("it_mute") === "1"
+    };
+
+    const toast = (msg) => {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 2200);
+    };
+
+    const saveLocal = () => {
+      localStorage.setItem("it_wl", JSON.stringify(state.watchLater));
+      localStorage.setItem("it_hist", JSON.stringify(state.history));
+      localStorage.setItem("it_sh", JSON.stringify(state.searchHist));
+      localStorage.setItem("it_hide", JSON.stringify(state.hidden));
+      localStorage.setItem("it_blk", JSON.stringify(state.blocked));
+      localStorage.setItem("it_pl", JSON.stringify(state.playlists));
+      localStorage.setItem("it_notif", JSON.stringify(state.notifs));
+    };
+
+    const pushNotif = (text) => {
+      state.notifs.unshift({ text, t: Date.now() });
+      state.notifs = state.notifs.slice(0, 20);
+      saveLocal();
+      renderNotifBadge();
+    };
+
+    const renderNotifBadge = () => {
+      $("notifCount").textContent = state.notifs.length;
+    };
+
+    const parseChapters = (desc = "") => {
+      const items = [];
+      const regex = /\b(\d{1,2}):(\d{2})\b/g;
+      let m;
+      while ((m = regex.exec(desc)) !== null) {
+        const sec = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+        const after = desc.slice(m.index + m[0].length).split(/[\n,•|]/)[0].trim();
+        items.push({ sec, label: `${m[0]} ${after || "Part"}`.trim() });
+      }
+      return items.slice(0, 8);
+    };
+
+    if (localStorage.getItem("it_theme") === "dark") document.body.classList.add("dark");
+    $("themeBtn").onclick = () => {
+      document.body.classList.toggle("dark");
+      localStorage.setItem("it_theme", document.body.classList.contains("dark") ? "dark" : "light");
+    };
+    $("notifBtn").onclick = () => {
+      alert(state.notifs.map(n => "• " + n.text).join("\n") || "কোনো নোটিফিকেশন নেই।");
+    };
+
+    onAuthStateChanged(auth, (u) => {
+      state.user = u;
+      $("userLabel").textContent = u ? (u.displayName || u.email) : "Guest";
+      $("googleBtn").style.display = u ? "none" : "inline-flex";
+      $("logoutBtn").style.display = u ? "inline-flex" : "none";
+      $("authCard").style.display = u ? "none" : "block";
+      render();
+      if (state.watchId) openWatch(state.watchId, $("wVideo").currentTime || 0);
+    });
+
+    $("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => toast(e.message));
+    $("logoutBtn").onclick = () => signOut(auth).catch(e => toast(e.message));
+    $("emailLoginBtn").onclick = () => signInWithEmailAndPassword(auth, $("emailInp").value.trim(), $("passInp").value).catch(e => toast(e.message));
+    $("emailSignupBtn").onclick = () => createUserWithEmailAndPassword(auth, $("emailInp").value.trim(), $("passInp").value).catch(e => toast(e.message));
+
+    document.querySelectorAll("#mainTabs .chip").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#mainTabs .chip").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.tab = b.dataset.tab;
+        state.creator = null;
+        $("uploadPanel").style.display = state.tab === "upload" ? "block" : "none";
+        render();
+      };
+    });
+
+    $("logoBtn").onclick = () => {
+      state.tab = "home"; state.creator = null; state.cat = "All"; state.q = "";
+      $("searchInp").value = "";
+      $("uploadPanel").style.display = "none";
+      document.querySelectorAll("#mainTabs .chip").forEach(x => x.classList.toggle("active", x.dataset.tab === "home"));
+      document.querySelectorAll("#catChips .chip").forEach(x => x.classList.toggle("active", x.dataset.cat === "All"));
+      render();
+    };
+
+    function getDuration(file) {
+      return new Promise((res, rej) => {
+        const v = document.createElement("video");
+        v.preload = "metadata";
+        v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); res(v.duration); };
+        v.onerror = () => rej(new Error("ভিডিও পড়া যায়নি"));
+        v.src = URL.createObjectURL(file);
+      });
+    }
+
+    $("uploadBtn").onclick = async () => {
+      if (!state.user) return toast("আগে Login করুন।");
+      const file = $("vFile").files[0];
+      const title = $("vTitle").value.trim();
+      const desc = $("vDesc").value.trim();
+      const tags = $("vTags").value.trim().split(/\s+/).filter(t => t.startsWith("#"));
+      if (!file || !title || tags.length < 2) return toast("ফাইল, টাইটেল ও অন্তত ২টি হ্যাশট্যাগ দিন।");
+      try {
+        const dur = await getDuration(file);
+        if (dur < 1 || dur > 40) return toast("১–৪০ সেকেন্ডের ভিডিও দিন।");
+        $("uploadMsg").textContent = "Cloudinary-তে আপলোড হচ্ছে...";
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("upload_preset", UPLOAD_PRESET);
+        fd.append("folder", FOLDER_NAME);
+        const r = await fetch(CLOUDINARY_URL, { method: "POST", body: fd });
+        const d = await r.json();
+        if (!d.secure_url) throw new Error(d.error?.message || "আপলোড ব্যর্থ");
+        await push(ref(db, "videos"), {
+          title, desc, tags, category: $("vCat").value, isShort: $("vShort").checked,
+          url: d.secure_url, duration: Math.round(dur), views: 0,
+          ownerUid: state.user.uid, creator: state.user.displayName || state.user.email || "Creator",
+          createdAt: Date.now()
+        });
+        $("uploadMsg").textContent = "Publish সফল!";
+        pushNotif(`নতুন ভিডিও: ${title}`);
+        $("vFile").value = ""; $("vTitle").value = ""; $("vDesc").value = ""; $("vTags").value = "";
+      } catch (e) {
+        $("uploadMsg").textContent = "ত্রুটি: " + e.message;
+      }
+    };
+
+    const countLikes = (id) => Object.keys(state.likes[id] || {}).length;
+    const countSubs = (uid) => Object.values(state.subs || {}).filter(m => m && m[uid]).length;
+    const isSubbed = (uid) => !!(state.user && state.subs[state.user.uid]?.[uid]);
+
+    async function toggleSub(uid) {
+      if (!state.user || !uid) return toast("Subscribe করতে Login করুন।");
+      const p = `subs/${state.user.uid}/${uid}`;
+      try {
+        if (isSubbed(uid)) { await remove(ref(db, p)); toast("Unsubscribed"); }
+        else { await update(ref(db, `subs/${state.user.uid}`), { [uid]: true }); toast("Subscribed!"); }
+      } catch (e) { toast(e.message); }
+    }
+
+    async function toggleReaction(kind, id) {
+      if (!state.user) return toast("Login করুন।");
+      const uid = state.user.uid;
+      const map = state[kind][id] || {};
+      try {
+        if (map[uid]) await remove(ref(db, `${kind}/${id}/${uid}`));
+        else await update(ref(db, `${kind}/${id}`), { [uid]: true });
+      } catch (e) { toast(e.message); }
+    }
+
+    function incView(id) {
+      runTransaction(ref(db, `videos/${id}/views`), c => (c || 0) + 1).catch(() => {});
+      if (!state.history.includes(id)) {
+        state.history.unshift(id);
+        state.history = state.history.slice(0, 40);
+        saveLocal();
+      }
+    }
+
+    function openWatch(id, startSec = 0) {
+      const v = state.videos.find(x => x.id === id);
+      if (!v) return;
+      state.watchId = id;
+      incView(id);
+      const wVideo = $("wVideo");
+      $("wTitle").textContent = v.title || "Untitled";
+      $("wBox").className = "v-box" + (v.isShort ? " shorts" : "");
+      if (wVideo.src !== v.url) wVideo.src = v.url;
+      if (startSec > 0) wVideo.currentTime = startSec;
+      wVideo.muted = state.muted;
+      wVideo.loop = state.loop;
+      $("autoplayBtn").textContent = "Autoplay: " + (state.autoplay ? "On" : "Off");
+      $("autoplayBtn").classList.toggle("active", state.autoplay);
+
+      const chapters = parseChapters(v.desc || "");
+      $("chapterChips").innerHTML = chapters.map(ch => `<button class="chip" data-sec="${ch.sec}" type="button">${ch.label}</button>`).join("");
+      $("chapterChips").querySelectorAll("[data-sec]").forEach(btn => {
+        btn.onclick = () => { wVideo.currentTime = Number(btn.dataset.sec); wVideo.play().catch(() => {}); };
+      });
+
+      $("wDesc").textContent = v.desc || "কোনো বিবরণ নেই।";
+      $("wMeta").textContent = `${v.creator || "Creator"} (${countSubs(v.ownerUid)} subs) • ${v.views || 0} views • ${v.category || "All"} • ${(v.tags || []).join(" ")}`;
+
+      const liked = !!(state.user && state.likes[v.id]?.[state.user.uid]);
+      const subbed = isSubbed(v.ownerUid);
+      $("wActions").innerHTML = `
+        <button class="yt-btn ${liked ? "liked" : ""}" id="wlBtn" type="button">👍 ${countLikes(v.id)}</button>
+        <button class="yt-btn" id="wdBtn" type="button">👎 ${Object.keys(state.dislikes[v.id] || {}).length}</button>
+        <button class="yt-btn ${subbed ? "active" : ""}" id="wsBtn" type="button">${subbed ? "Subscribed" : "Subscribe"}</button>
+        <button class="yt-btn" id="wWlBtn" type="button">${state.watchLater.includes(v.id) ? "Saved" : "Watch Later"}</button>
+        <button class="yt-btn" id="wShBtn" type="button">Share</button>
+        <button class="yt-btn" id="wRepBtn" type="button">Report</button>
+      `;
+      $("wlBtn").onclick = () => toggleReaction("likes", v.id);
+      $("wdBtn").onclick = () => toggleReaction("dislikes", v.id);
+      $("wsBtn").onclick = () => toggleSub(v.ownerUid);
+      $("wWlBtn").onclick = () => {
+        if (state.watchLater.includes(v.id)) state.watchLater = state.watchLater.filter(x => x !== v.id);
+        else state.watchLater.unshift(v.id);
+        saveLocal();
+        openWatch(v.id, wVideo.currentTime);
+      };
+      $("wShBtn").onclick = async () => {
+        const link = `${location.origin}${location.pathname}?v=${encodeURIComponent(v.id)}&t=${Math.floor(wVideo.currentTime || 0)}`;
+        if (navigator.share) { try { await navigator.share({ title: v.title, url: link }); return; } catch (_) {} }
+        navigator.clipboard?.writeText(link);
+        toast("লিংক কপি হয়েছে");
+      };
+      $("wRepBtn").onclick = async () => {
+        if (!state.user) return toast("Login করুন।");
+        const reason = prompt("রিপোর্টের কারণ:") || "Policy";
+        await push(ref(db, `reports/${v.id}`), { reason, reporterUid: state.user.uid, createdAt: Date.now() }).catch(e => toast(e.message));
+        toast("রিপোর্ট পাঠানো হয়েছে");
+      };
+
+      const cMap = state.comments[v.id] || {};
+      $("wComments").innerHTML = `<button class="yt-btn primary" id="addCBtn" type="button">+ কমেন্ট লিখুন</button>` + Object.entries(cMap).map(([cid, c]) => {
+        const replies = Object.values(c.replies || {});
+        const canMod = state.user && (state.user.uid === c.authorUid || state.user.uid === v.ownerUid);
+        return `<div class="c-item">
+          <div>${c.pinned ? "📌 " : ""}<b>${c.author || "User"}:</b> ${c.text || ""}</div>
+          <div class="row" style="margin-top:4px;">
+            <button class="yt-btn" data-rep="${cid}" type="button">Reply</button>
+            ${canMod ? `<button class="yt-btn" data-pin="${cid}" type="button">Pin</button><button class="yt-btn" data-delc="${cid}" type="button">Del</button>` : ""}
+          </div>
+          ${replies.map(r => `<div class="reply">↳ <b>${r.author || "User"}:</b> ${r.text || ""}</div>`).join("")}
+        </div>`;
+      }).join("");
+
+      $("addCBtn").onclick = async () => {
+        if (!state.user) return toast("Login করুন।");
+        const text = prompt("কমেন্ট:");
+        if (!text?.trim()) return;
+        await push(ref(db, `comments/${v.id}`), {
+          text: text.trim(), author: state.user.displayName || state.user.email,
+          authorUid: state.user.uid, createdAt: Date.now()
+        }).catch(e => toast(e.message));
+      };
+      $("wComments").querySelectorAll("[data-rep]").forEach(b => {
+        b.onclick = async () => {
+          if (!state.user) return toast("Login করুন।");
+          const text = prompt("Reply:");
+          if (!text?.trim()) return;
+          await push(ref(db, `comments/${v.id}/${b.dataset.rep}/replies`), {
+            text: text.trim(), author: state.user.displayName || state.user.email, createdAt: Date.now()
+          }).catch(e => toast(e.message));
+        };
+      });
+      $("wComments").querySelectorAll("[data-pin]").forEach(b => {
+        b.onclick = () => update(ref(db, `comments/${v.id}/${b.dataset.pin}`), { pinned: true }).catch(e => toast(e.message));
+      });
+      $("wComments").querySelectorAll("[data-delc]").forEach(b => {
+        b.onclick = () => remove(ref(db, `comments/${v.id}/${b.dataset.delc}`)).catch(e => toast(e.message));
+      });
+      $("watchModal").classList.add("open");
+    }
+
+    const wVideo = $("wVideo");
+    wVideo.ontimeupdate = () => { if (wVideo.duration) $("wProg").style.width = (wVideo.currentTime / wVideo.duration * 100) + "%"; };
+    wVideo.onvolumechange = () => { state.muted = wVideo.muted; localStorage.setItem("it_mute", state.muted ? "1" : "0"); };
+    wVideo.onended = () => {
+      if (!state.autoplay || state.loop) return;
+      const idx = state.videos.findIndex(x => x.id === state.watchId);
+      if (idx >= 0 && state.videos[idx + 1]) openWatch(state.videos[idx + 1].id);
+    };
+    $("autoplayBtn").onclick = () => {
+      state.autoplay = !state.autoplay;
+      localStorage.setItem("it_autoplay", state.autoplay ? "1" : "0");
+      $("autoplayBtn").textContent = "Autoplay: " + (state.autoplay ? "On" : "Off");
+      $("autoplayBtn").classList.toggle("active", state.autoplay);
+    };
+    $("speedSel").onchange = () => { wVideo.playbackRate = parseFloat($("speedSel").value); };
+    $("loopBtn").onclick = () => { state.loop = !state.loop; wVideo.loop = state.loop; $("loopBtn").textContent = "Loop: " + (state.loop ? "On" : "Off"); };
+    $("pipBtn").onclick = () => wVideo.requestPictureInPicture?.().catch(() => toast("PiP সমর্থিত নয়"));
+    $("embedBtn").onclick = () => {
+      const url = `${location.origin}${location.pathname}?v=${encodeURIComponent(state.watchId || "")}`;
+      navigator.clipboard?.writeText(`<iframe src="${url}" width="560" height="315" allowfullscreen></iframe>`);
+      toast("Embed কপি হয়েছে");
+    };
+    $("wCloseBtn").onclick = () => { $("watchModal").classList.remove("open"); wVideo.pause(); state.watchId = null; };
+    $("wMiniBtn").onclick = () => {
+      const v = state.videos.find(x => x.id === state.watchId);
+      if (!v) return;
+      $("watchModal").classList.remove("open");
+      wVideo.pause();
+      $("miniVideo").src = v.url;
+      $("miniTitle").textContent = v.title;
+      $("miniPlayer").classList.add("open");
+    };
+    $("miniExpand").onclick = () => {
+      $("miniPlayer").classList.remove("open");
+      $("miniVideo").pause();
+      openWatch(state.watchId, $("miniVideo").currentTime || 0);
+    };
+    $("miniClose").onclick = () => {
+      $("miniPlayer").classList.remove("open");
+      $("miniVideo").pause();
+      state.watchId = null;
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (!$("watchModal").classList.contains("open")) return;
+      if (e.code === "Space") { e.preventDefault(); wVideo.paused ? wVideo.play() : wVideo.pause(); }
+      if (e.key.toLowerCase() === "m") wVideo.muted = !wVideo.muted;
+      if (e.key.toLowerCase() === "l") wVideo.currentTime = Math.min(wVideo.duration || 0, wVideo.currentTime + 10);
+    });
+
+    function getList() {
+      let arr = state.videos.filter(v => !state.hidden.includes(v.id) && !state.blocked.includes(v.ownerUid));
+      if (state.tab === "shorts") arr = arr.filter(v => v.isShort);
+      if (state.tab === "subs" && state.user) {
+        const mySubs = state.subs[state.user.uid] || {};
+        arr = arr.filter(v => mySubs[v.ownerUid]);
+      }
+      if (state.tab === "library") arr = arr.filter(v => state.watchLater.includes(v.id) || state.history.includes(v.id));
+      if (state.tab === "studio" && state.user) arr = arr.filter(v => v.ownerUid === state.user.uid);
+      if (state.creator) arr = arr.filter(v => v.ownerUid === state.creator);
+      if (state.cat !== "All") arr = arr.filter(v => v.category === state.cat);
+      if (state.q) arr = arr.filter(v => `${v.title || ""} ${v.creator || ""} ${v.category || ""} ${(v.tags || []).join(" ")}`.toLowerCase().includes(state.q));
+      if (state.sort === "views") arr.sort((a, b) => (b.views || 0) - (a.views || 0));
+      if (state.sort === "likes") arr.sort((a, b) => countLikes(b.id) - countLikes(a.id));
+      return arr;
+    }
+
+    function render() {
+      $("historyChips").innerHTML = state.searchHist.slice(0, 5).map(s => `<button class="chip" data-sh="${s}" type="button">${s}</button>`).join("");
+      $("historyChips").querySelectorAll("[data-sh]").forEach(b => {
+        b.onclick = () => { $("searchInp").value = b.dataset.sh; state.q = b.dataset.sh.toLowerCase(); render(); };
+      });
+
+      const list = getList();
+      let head = "";
+      if (state.tab === "studio" && state.user) {
+        const totalViews = list.reduce((a, b) => a + (b.views || 0), 0);
+        const totalLikes = list.reduce((a, b) => a + countLikes(b.id), 0);
+        head = `<div class="box"><b>Studio Analytics:</b> ${list.length} videos • ${totalViews} views • ${totalLikes} likes • ${countSubs(state.user.uid)} subs</div>`;
+      }
+      if (state.tab === "library") {
+        head = `<div class="box"><b>Playlists:</b> ${Object.entries(state.playlists).map(([k, v]) => `${k} (${v.length})`).join(" | ")}</div>`;
+      }
+
+      const viewArea = $("viewArea");
+      viewArea.innerHTML = head + (list.length ? list.map(v => {
+        const isOwner = state.user && v.ownerUid === state.user.uid;
+        const liked = !!(state.user && state.likes[v.id]?.[state.user.uid]);
+        return `<article class="card">
+          <div class="v-box ${v.isShort ? "shorts" : ""}"><video src="${v.url}" controls playsinline preload="metadata" data-play="${v.id}"></video></div>
+          <div class="card-body">
+            <div class="title" data-open="${v.id}">${v.title || "Untitled"}</div>
+            <div class="meta"><span class="link" data-cr="${v.ownerUid || ""}">${v.creator || "Creator"}</span> • ${v.views || 0} views • 👍 ${countLikes(v.id)} • ${v.category || "All"}</div>
+            <div class="row">
+              <button class="yt-btn" data-open="${v.id}" type="button">Watch</button>
+              <button class="yt-btn ${liked ? "liked" : ""}" data-like="${v.id}" type="button">👍 ${countLikes(v.id)}</button>
+              <button class="yt-btn" data-hide="${v.id}" type="button">Hide</button>
+              <button class="yt-btn" data-blk="${v.ownerUid || ""}" type="button">Block</button>
+              ${isOwner ? `<button class="yt-btn" data-edit="${v.id}" type="button">Edit</button><button class="yt-btn" data-del="${v.id}" type="button">Delete</button>` : ""}
+            </div>
+          </div>
+        </article>`;
+      }).join("") : `<div class="box meta">কোনো ভিডিও নেই।</div>`);
+
+      viewArea.querySelectorAll("[data-play]").forEach(el => el.addEventListener("play", () => incView(el.dataset.play), { once: true }));
+      viewArea.querySelectorAll("[data-open]").forEach(el => { el.onclick = () => openWatch(el.dataset.open); });
+      viewArea.querySelectorAll("[data-cr]").forEach(el => { el.onclick = () => { if (el.dataset.cr) { state.creator = el.dataset.cr; render(); } }; });
+      viewArea.querySelectorAll("[data-like]").forEach(el => { el.onclick = () => toggleReaction("likes", el.dataset.like); });
+      viewArea.querySelectorAll("[data-hide]").forEach(el => { el.onclick = () => { state.hidden.push(el.dataset.hide); saveLocal(); render(); }; });
+      viewArea.querySelectorAll("[data-blk]").forEach(el => { el.onclick = () => { if (el.dataset.blk) { state.blocked.push(el.dataset.blk); saveLocal(); render(); } }; });
+      viewArea.querySelectorAll("[data-edit]").forEach(el => {
+        el.onclick = async () => {
+          const v = state.videos.find(x => x.id === el.dataset.edit);
+          if (!v) return;
+          const title = prompt("নতুন শিরোনাম:", v.title);
+          const desc = prompt("নতুন বিবরণ:", v.desc || "");
+          if (title?.trim()) await update(ref(db, `videos/${v.id}`), { title: title.trim(), desc: (desc || "").trim() }).catch(e => toast(e.message));
+        };
+      });
+      viewArea.querySelectorAll("[data-del]").forEach(el => {
+        el.onclick = async () => {
+          if (!confirm("ডিলিট করবেন?")) return;
+          const id = el.dataset.del;
+          await remove(ref(db, `videos/${id}`)).catch(e => toast(e.message));
+          await remove(ref(db, `likes/${id}`)).catch(() => {});
+          await remove(ref(db, `comments/${id}`)).catch(() => {});
+        };
+      });
+    }
+
+    $("searchInp").oninput = (e) => { state.q = e.target.value.trim().toLowerCase(); render(); };
+    $("searchInp").onchange = (e) => {
+      const s = e.target.value.trim();
+      if (s && !state.searchHist.includes(s)) { state.searchHist.unshift(s); saveLocal(); }
+    };
+    $("sortSel").onchange = (e) => { state.sort = e.target.value; render(); };
+    document.querySelectorAll("#catChips .chip").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll("#catChips .chip").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        state.cat = b.dataset.cat;
+        render();
+      };
+    });
+
+    let openedFromQuery = false;
+    onValue(query(ref(db, "videos"), limitToLast(100)), s => {
+      const a = [];
+      s.forEach(c => a.push({ id: c.key, ...c.val() }));
+      state.videos = a.reverse();
+      render();
+      if (!openedFromQuery) {
+        const params = new URLSearchParams(location.search);
+        const qv = params.get("v");
+        const qt = parseInt(params.get("t") || "0", 10) || 0;
+        if (qv && state.videos.some(x => x.id === qv)) {
+          openedFromQuery = true;
+          openWatch(qv, qt);
+        }
+      }
+    });
+    onValue(ref(db, "comments"), s => {
+      state.comments = s.val() || {};
+      if (state.watchId) openWatch(state.watchId, wVideo.currentTime || 0);
+    });
+    onValue(ref(db, "likes"), s => { state.likes = s.val() || {}; render(); });
+    onValue(ref(db, "dislikes"), s => { state.dislikes = s.val() || {}; render(); });
+    onValue(ref(db, "subs"), s => { state.subs = s.val() || {}; render(); });
+    renderNotifBadge();
+  </script>
+</body>
+</html>
